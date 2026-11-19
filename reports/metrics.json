@@ -1,0 +1,126 @@
+{
+  "cutoff": "2011-10-01",
+  "sha256": "572e36277c2390fbfde10664750731e0a86f55e33470d91919085f0408e67bfb",
+  "audit": {
+    "source_rows": 541910,
+    "retained_rows": 396337,
+    "excluded_rows": 145573,
+    "missing_customer_rows": 135080,
+    "nonpositive_quantity_rows": 10624
+  },
+  "historical_rows": 265427,
+  "next_basket_rows": 70159,
+  "train_users": 3613,
+  "train_items": 3502,
+  "train_interactions": 188399,
+  "ranking": [
+    {
+      "segment": "Cold",
+      "model": "Collaborative SVD",
+      "customers": 721,
+      "recall_at_10": 0.03129870005594904,
+      "ndcg_at_10": 0.06674289226537883,
+      "target_products": 20215,
+      "catalog_products": 19510
+    },
+    {
+      "segment": "Cold",
+      "model": "Popularity",
+      "customers": 721,
+      "recall_at_10": 0.03129870005594904,
+      "ndcg_at_10": 0.06674289226537883,
+      "target_products": 20215,
+      "catalog_products": 19510
+    },
+    {
+      "segment": "Cold",
+      "model": "Repeat purchase",
+      "customers": 721,
+      "recall_at_10": 0.03129870005594904,
+      "ndcg_at_10": 0.06674289226537883,
+      "target_products": 20215,
+      "catalog_products": 19510
+    },
+    {
+      "segment": "Warm",
+      "model": "Collaborative SVD",
+      "customers": 1838,
+      "recall_at_10": 0.11220179254497847,
+      "ndcg_at_10": 0.20833796686970293,
+      "target_products": 47131,
+      "catalog_products": 44806
+    },
+    {
+      "segment": "Warm",
+      "model": "Popularity",
+      "customers": 1838,
+      "recall_at_10": 0.03215378030997166,
+      "ndcg_at_10": 0.07014771136842934,
+      "target_products": 47131,
+      "catalog_products": 44806
+    },
+    {
+      "segment": "Warm",
+      "model": "Repeat purchase",
+      "customers": 1838,
+      "recall_at_10": 0.1418024477890648,
+      "ndcg_at_10": 0.24412310629288178,
+      "target_products": 47131,
+      "catalog_products": 44806
+    }
+  ],
+  "segments": [
+    {
+      "segment": "Inactive occasional",
+      "customers": 1466,
+      "mean_recency_days": 173.2,
+      "mean_invoices": 1.3,
+      "gross_product_sales_gbp": 696608.06
+    },
+    {
+      "segment": "Inactive repeat",
+      "customers": 392,
+      "mean_recency_days": 112.6,
+      "mean_invoices": 4.3,
+      "gross_product_sales_gbp": 690993.51
+    },
+    {
+      "segment": "Recent occasional",
+      "customers": 677,
+      "mean_recency_days": 23.2,
+      "mean_invoices": 1.4,
+      "gross_product_sales_gbp": 395617.64
+    },
+    {
+      "segment": "Recent repeat",
+      "customers": 1078,
+      "mean_recency_days": 21.3,
+      "mean_invoices": 7.9,
+      "gross_product_sales_gbp": 4316828.34
+    }
+  ],
+  "experiment": {
+    "kind": "SIMULATED",
+    "arms": [
+      {
+        "arm": "Control",
+        "views": 12000,
+        "clicks": 2896,
+        "orders": 585,
+        "conversion": 0.04875
+      },
+      {
+        "arm": "Treatment",
+        "views": 12000,
+        "clicks": 3078,
+        "orders": 630,
+        "conversion": 0.0525
+      }
+    ],
+    "difference": 0.0037499999999999964,
+    "wald_ci95": [
+      -0.0017970997489679275,
+      0.00929709974896792
+    ]
+  }
+}

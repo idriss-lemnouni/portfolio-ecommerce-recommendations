@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Retail recommendation benchmark</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f0f5f1; color: #182824; font: 1rem/1.5 system-ui, sans-serif; }
+  header { padding: 2.7rem max(1rem, calc((100vw - 58rem) / 2)); background: #16372f; color: #fff; }
+  h1 { font-size: clamp(1.8rem, 5vw, 2.9rem); line-height: 1.12; margin: 0; }
+  header p { color: #d4ebe1; }
+  main { max-width: 60rem; margin: auto; padding: 1rem 1rem 3rem; }
+  section { padding: 1.15rem; margin: 1rem 0; border: 1px solid #c2d8cc; background: white; border-radius: .55rem; }
+  h2 { margin-top: 0; }
+  label { display: inline-flex; align-items: center; gap: .8rem; font-weight: 700; }
+  select { background: white; border: 1px solid #96ada1; padding: .45rem; border-radius: .35rem; font: inherit; }
+  table { margin: 1rem 0; border-collapse: collapse; width: 100%; }
+  th, td { padding: .52rem .55rem; border-bottom: 1px solid #d7e4dc; text-align: right; }
+  th:first-child, td:first-child { text-align: left; }
+  a { color: #126753; }
+  :focus-visible { outline: 3px solid #9b5323; outline-offset: 3px; }
+  @media (max-width: 30rem) { th, td { padding-inline: .3rem; } section { padding: .8rem; } }
+</style>
+</head>
+<body>
+<header><h1>Retail recommendation benchmark</h1><p>Online Retail II · First observed basket on or after 1 October 2011</p></header>
+<main>
+  <p id="status" role="status">Loading aggregate results…</p>
+  <div id="results" hidden>
+    <section>
+      <h2>Recommendation performance</h2>
+      <label>Customer history <select id="cohort"><option>Warm</option><option>Cold</option></select></label>
+      <p id="support" aria-live="polite"></p>
+      <table><thead><tr><th scope="col">Method</th><th scope="col">Recall@10</th><th scope="col">nDCG@10</th></tr></thead><tbody id="scores"></tbody></table>
+    </section>
+    <section>
+      <h2>Pre-cutoff customer segments</h2>
+      <table><thead><tr><th scope="col">Segment</th><th scope="col">Customers</th><th scope="col">Gross sales</th></tr></thead><tbody id="segments"></tbody></table>
+    </section>
+    <section>
+      <h2>Simulated A/B experiment</h2>
+      <p>Fixed-seed demonstration with generated views, clicks and orders.</p>
+      <table><thead><tr><th scope="col">Arm</th><th scope="col">Views</th><th scope="col">Orders</th><th scope="col">Conversion</th></tr></thead><tbody id="experiment"></tbody></table>
+      <p id="lift"></p>
+    </section>
+    <a href="reports/metrics.json" download>Download aggregate results</a>
+  </div>
+</main>
+<script>
+  const number = new Intl.NumberFormat('en-GB');
+  const percent = new Intl.NumberFormat('en-GB', { style: 'percent', maximumFractionDigits: 2 });
+  const currency = new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP', maximumFractionDigits: 0 });
+  const cohort = document.querySelector('#cohort');
+  function rows(id, contents) {
+    document.querySelector(id).replaceChildren(...contents.map(values => {
+      const row = document.createElement('tr');
+      for (let i = 0; i < values.length; i++) {
+        const cell = document.createElement(i ? 'td' : 'th');
+        if (!i) cell.scope = 'row';
+        cell.textContent = values[i];
+        row.append(cell);
+      }
+      return row;
+    }));
+  }
+  fetch('reports/metrics.json').then(response => {
+    if (!response.ok) throw new Error('Report unavailable');
+    return response.json();
+  }).then(report => {
+    function render() {
+      const selected = report.ranking.filter(row => row.segment === cohort.value).sort((a, b) => b.ndcg_at_10 - a.ndcg_at_10);
+      const top = selected[0];
+      document.querySelector('#support').textContent = number.format(top.customers) + ' test customers · ' +
+        percent.format(top.catalog_products / top.target_products) + ' of target products observed in the training catalog';
+      rows('#scores', selected.map(row => [row.model, percent.format(row.recall_at_10), row.ndcg_at_10.toFixed(3)]));
+    }
+    cohort.addEventListener('change', render);
+    render();
+    rows('#segments', report.segments.map(row => [row.segment, number.format(row.customers), currency.format(row.gross_product_sales_gbp)]));
+    rows('#experiment', report.experiment.arms.map(row => [row.arm, number.format(row.views), number.format(row.orders), percent.format(row.conversion)]));
+    const pp = fraction => (100 * fraction).toFixed(2) + ' pp';
+    const [low, high] = report.experiment.wald_ci95;
+    document.querySelector('#lift').textContent = 'Difference ' + pp(report.experiment.difference) +
+      ' · approximate 95% interval ' + pp(low) + ' to ' + pp(high);
+    document.querySelector('#results').hidden = false;
+    document.querySelector('#status').remove();
+  }).catch(() => {
+    document.querySelector('#status').textContent = 'Could not load the aggregate report. Generate it with study.py and open this page through the local HTTP server.';
+  });
+</script>
+</body>
+</html>
